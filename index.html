@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>My Wishlist</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23000'/%3E%3Cpath d='M12 30h40v20a4 4 0 0 1-4 4H16a4 4 0 0 1-4-4V30z' fill='%23ff2e93'/%3E%3Crect x='9' y='22' width='46' height='11' rx='4' fill='%23ff9ccc'/%3E%3Crect x='28' y='22' width='8' height='32' fill='%23ffe3f0'/%3E%3Cpath d='M32 22c-6 0-12-2-12-7s7-4 9-1 3 8 3 8zm0 0c6 0 12-2 12-7s-7-4-9-1-3 8-3 8z' fill='%23ffe3f0'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bagel+Fat+One&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#000; --pink:#ff2e93; --soft:#ff9ccc; --blush:#ffe3f0;
+  --card:#1a0a13; --card-got:#2a0f1e; --line:#4a1a33; --text:#fff;
+  color-scheme:dark;
+  padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);
+  font-family:"DM Sans",system-ui,-apple-system,sans-serif;line-height:1.5;-webkit-text-size-adjust:100%}
+img{max-width:100%}
+[hidden]{display:none!important}
+.wrap{max-width:720px;margin:0 auto;padding-block:26px 64px;
+  padding-left:max(18px,env(safe-area-inset-left,0px));padding-right:max(18px,env(safe-area-inset-right,0px))}
+
+h1{font-family:"Bagel Fat One","DM Sans",system-ui,sans-serif;font-weight:400;color:var(--pink);
+  font-size:clamp(3.2rem,16vw,6.4rem);line-height:.92;margin:10px 0 12px;letter-spacing:-.01em}
+.sub{color:var(--soft);max-width:36ch;margin:0 0 20px;font-size:1.05rem}
+.greet{font-family:"Bagel Fat One","DM Sans",system-ui,sans-serif;font-weight:400;
+  font-size:clamp(1.25rem,5.5vw,1.7rem);line-height:1.2;text-transform:uppercase;letter-spacing:.01em;
+  color:var(--blush);background:transparent;border:0;border-radius:12px;
+  padding:4px 8px;margin:0 0 2px -8px;width:100%;max-width:100%}
+.greet:hover{background:rgba(255,46,147,.08)}
+.greet:focus{outline:none;background:rgba(255,46,147,.14);box-shadow:0 0 0 2px var(--pink)}
+.greet::placeholder{color:#8a6377}
+.total{display:inline-block;color:#000;border-radius:999px;padding:11px 26px;
+  font-family:"Bagel Fat One","DM Sans",sans-serif;font-weight:400;font-size:1.45rem;line-height:1.2;
+  background:linear-gradient(135deg,#ff6fb4 0%,var(--pink) 55%,#e01f7c 100%);
+  box-shadow:inset 0 2px 0 rgba(255,255,255,.35), 0 0 0 4px rgba(255,46,147,.14),
+             0 14px 30px -14px rgba(255,46,147,.95)}
+
+.progress{margin:30px 0 8px;border:2px solid var(--pink);border-radius:20px;padding:16px 18px}
+.progress p{margin:0 0 10px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 12px;font-weight:500}
+.progress p span:last-child{color:var(--soft)}
+.bar{height:14px;border-radius:99px;background:var(--line);overflow:hidden}
+.bar i{display:block;height:100%;width:0;border-radius:99px;
+  background:linear-gradient(90deg,var(--soft),var(--pink));transition:width .4s}
+
+ul{list-style:none;margin:22px 0 0;padding:0;display:grid;gap:14px}
+li{background:var(--card);border:2px solid var(--line);border-radius:22px;position:relative;
+  transition:border-color .2s,background .2s}
+li.got{border-color:var(--pink);background:var(--card-got)}
+.row{display:grid;grid-template-columns:auto 1fr;gap:14px;align-items:start;padding:18px 18px 16px}
+.info{grid-column:2;grid-row:1}
+
+.tickbtn{all:unset;cursor:pointer;border-radius:50%;margin-top:2px}
+.tickbtn:focus-visible{outline:3px solid var(--soft);outline-offset:3px}
+.tick{width:30px;height:30px;border-radius:50%;border:2px solid var(--pink);display:grid;place-items:center;
+  color:transparent;font-weight:700;font-size:15px;line-height:1;transition:background .2s,color .2s}
+.got .tick{background:var(--pink);color:#000}
+
+.info{min-width:0;display:grid;gap:2px}
+.nameIn,.noteIn{font:inherit;color:var(--text);background:transparent;border:0;border-radius:10px;
+  padding:3px 6px;margin-left:-6px;width:100%;min-width:0;resize:none;overflow:hidden}
+.nameIn{font-weight:700;font-size:1.15rem}
+.noteIn{color:var(--soft);font-size:.95rem;line-height:1.45}
+.nameIn:hover,.noteIn:hover{background:rgba(255,46,147,.08)}
+.nameIn:focus,.noteIn:focus{outline:none;background:rgba(255,46,147,.14);box-shadow:0 0 0 2px var(--pink)}
+.nameIn::placeholder,.noteIn::placeholder{color:#8a6377}
+.got .nameIn{color:var(--soft);text-decoration:line-through;text-decoration-color:var(--pink);text-decoration-thickness:2px}
+
+.money{grid-column:2;grid-row:2;display:flex;align-items:center;gap:8px;color:var(--soft);font-size:.9rem;margin-top:8px}
+.money input{width:9ch;background:#000;color:var(--pink);border:2px solid var(--line);border-radius:12px;
+  padding:6px 10px;font-family:"Bagel Fat One","DM Sans",sans-serif;font-size:1.3rem;min-width:0}
+.money input:focus{border-color:var(--pink);outline:none}
+.x{position:absolute;top:10px;right:12px;appearance:none;background:transparent;border:0;cursor:pointer;
+  color:#8a6377;font:inherit;font-size:1.1rem;line-height:1;padding:6px 8px;border-radius:10px}
+.x:hover{color:var(--pink)}
+.x.arm{font-size:.85rem;font-weight:700;color:var(--pink);background:rgba(255,46,147,.12)}
+.x:focus-visible{outline:2px solid var(--soft);outline-offset:1px}
+
+.add{appearance:none;width:100%;margin-top:14px;cursor:pointer;font:inherit;font-weight:700;
+  color:var(--pink);background:transparent;border:2px dashed var(--line);border-radius:22px;padding:16px}
+.add:hover{border-color:var(--pink);background:rgba(255,46,147,.07)}
+.add:focus-visible{outline:3px solid var(--soft);outline-offset:2px}
+
+.notebox{margin-top:26px;border:2px solid var(--line);border-radius:20px;padding:14px 16px}
+.notebox textarea{width:100%;min-height:62px;background:transparent;border:0;resize:none;overflow:hidden;
+  color:var(--text);font:inherit;padding:0}
+.notebox textarea:focus{outline:none}
+.notebox textarea::placeholder{color:#8a6377}
+.status{color:var(--soft);font-size:.88rem;margin:16px 0 0}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <input class="greet" id="greet" maxlength="40" placeholder="heyyy" aria-label="Greeting">
+  <h1>my<br>wishlist 🌸</h1>
+  <p class="sub">Everything I want, with a budget for each. Tap the circle when it's agreed, and change the amount if you like.</p>
+  <span class="total" id="total">Total: R0</span>
+
+  <section class="progress" aria-live="polite">
+    <p><span id="sofar">R0 ticked off</span><span id="left">R0 to go</span></p>
+    <div class="bar"><i id="fill"></i></div>
+  </section>
+
+  <ul id="list"></ul>
+  <button class="add" id="add">+ add something 🌷</button>
+
+  <div class="notebox">
+    <textarea id="note" maxlength="600" placeholder="write me something 🌼" aria-label="Note"></textarea>
+  </div>
+
+  <p class="status" id="status"></p>
+</div>
+
+<!-- ===================================================================
+     SETUP — you only touch the next few lines.
+
+     1. firebaseConfig: paste the block Firebase gives you.
+     2. LIST_ID: any hard-to-guess word, e.g. "lindiwe-9fj42".
+        Change it later and you start with a fresh, empty list.
+     =================================================================== -->
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+<script>
+var firebaseConfig = {
+  apiKey: "AIzaSyB3MVim1s6Ksz5OfJKZEw7vt7OBOkzU3Qo",
+  authDomain: "wishlist-fe068.firebaseapp.com",
+  projectId: "wishlist-fe068",
+  storageBucket: "wishlist-fe068.firebasestorage.app",
+  messagingSenderId: "481167100561",
+  appId: "1:481167100561:web:413b248bbd8237aa54cd30"
+};
+var LIST_ID = "chelsy-7qm4xk";
+</script>
+<!-- =================== nothing below needs editing =================== -->
+
+<script>
+(function(){
+  "use strict";
+  var $ = function(id){ return document.getElementById(id); };
+  var SEED = [
+    {name:"Clothes", note:"Dresses, jeans, tops and going-out outfits.", amt:2000},
+    {name:"Shoes", note:"Sneakers, sandals, heels and everyday shoes.", amt:1500},
+    {name:"Hair", note:"Installation, braids or treatment.", amt:1500},
+    {name:"Toiletries & personal care", note:"Body wash, lotion, deodorant, feminine hygiene products, toothpaste, perfume and other everyday essentials.", amt:1000},
+    {name:"Skincare & beauty", note:"Face products, makeup and beauty maintenance.", amt:700},
+    {name:"Holiday money", note:"Outings, trips, shopping and enjoying time away.", amt:4000}
+  ];
+  var S = { items:{}, col:null, local:false, loaded:false, stale:false,
+            err:"", deferred:false, arm:null, focusNew:null, seeded:false };
+
+  function fmt(n){ return "R" + Math.round(Number(n)||0).toLocaleString("en-US"); }
+  var DEFAULT_GREET = "heyyy rickkyy 💗";
+  function meta(){ return S.items._meta || {}; }
+  function saveMeta(patch){
+    S.items._meta = Object.assign({}, meta(), patch);
+    stash();
+    if (S.col) S.col.doc("_meta").set(patch, {merge:true}).catch(oops);
+  }
+  function rows(){
+    return Object.keys(S.items).filter(function(k){ return k.charAt(0) !== "_"; }).map(function(k){
+      var it = S.items[k] || {};
+      return { id:k,
+        name: typeof it.name === "string" ? it.name : "",
+        note: typeof it.note === "string" ? it.note : "",
+        amt: typeof it.amt === "number" && isFinite(it.amt) ? it.amt : 0,
+        order: typeof it.order === "number" && isFinite(it.order) ? it.order : 0,
+        got: !!it.got };
+    }).sort(function(a,b){ return (a.order-b.order) || (a.id < b.id ? -1 : 1); });
+  }
+  function grow(t){ t.style.height = "auto"; t.style.height = (t.scrollHeight + 2) + "px"; }
+  function newId(){ return "i" + Date.now().toString(36) + Math.random().toString(36).slice(2,6); }
+
+  function stash(){
+    if (!S.local) return;
+    try { localStorage.setItem("wishlist-local", JSON.stringify(S.items)); } catch(e){}
+  }
+  function save(id, patch){
+    S.items[id] = Object.assign({}, S.items[id] || {}, patch);
+    render(); stash();
+    if (S.col) S.col.doc(id).update(patch).catch(oops);
+  }
+  function oops(){
+    S.err = "That change didn't save. Check the internet connection and try again.";
+    render();
+  }
+  function addItem(){
+    var max = 0; rows().forEach(function(r){ if (r.order > max) max = r.order; });
+    var id = newId(), body = {name:"", note:"", amt:0, order:max+1, got:false};
+    S.items[id] = body; S.focusNew = id; S.arm = null; render(); stash();
+    if (S.col) S.col.doc(id).set(body).catch(oops);
+  }
+  function removeItem(id){
+    delete S.items[id]; S.arm = null; render(); stash();
+    if (S.col) S.col.doc(id).delete().catch(oops);
+  }
+  function seed(){
+    if (S.seeded) return;
+    S.seeded = true;
+    SEED.forEach(function(s, i){
+      var id = newId() + i, body = {name:s.name, note:s.note, amt:s.amt, order:i+1, got:false};
+      S.items[id] = body;
+      if (S.col) S.col.doc(id).set(body).catch(function(){});
+    });
+    render(); stash();
+  }
+
+  function render(){
+    var active = document.activeElement;
+    if (active && (active.tagName === "INPUT" || active.tagName === "TEXTAREA")){ S.deferred = true; return; }
+    S.deferred = false;
+
+    var rs = rows(), total = 0, sum = 0;
+    rs.forEach(function(r){ total += r.amt; if (r.got) sum += r.amt; });
+    $("total").textContent = "Total: " + fmt(total);
+    $("sofar").textContent = fmt(sum) + " ticked off";
+    $("left").textContent = fmt(Math.max(0,total-sum)) + " to go";
+    $("fill").style.width = (total ? sum/total*100 : 0) + "%";
+
+    var m = meta();
+    $("greet").value = (typeof m.greet === "string" && m.greet) ? m.greet : DEFAULT_GREET;
+    $("note").value = typeof m.note === "string" ? m.note : "";
+    grow($("note"));
+
+    var list = $("list"); list.textContent = "";
+    rs.forEach(function(r){
+      var li = document.createElement("li"); if (r.got) li.className = "got";
+      var row = document.createElement("div"); row.className = "row";
+
+      var b = document.createElement("button");
+      b.className = "tickbtn"; b.type = "button";
+      b.setAttribute("aria-pressed", String(r.got));
+      b.setAttribute("aria-label", (r.got ? "Untick " : "Tick off ") + (r.name || "this item"));
+      b.innerHTML = '<span class="tick">✓</span>';
+      b.onclick = function(){ save(r.id, {got: !r.got}); };
+
+      var info = document.createElement("div"); info.className = "info";
+      var nm = document.createElement("input");
+      nm.className = "nameIn"; nm.value = r.name; nm.maxLength = 80;
+      nm.placeholder = "What is it?"; nm.setAttribute("aria-label","Item name");
+      nm.onchange = function(){ save(r.id, {name:nm.value.trim()}); };
+      nm.onblur = function(){ if (S.deferred) setTimeout(render,0); };
+      nm.onkeydown = function(e){ if (e.key === "Enter"){ e.preventDefault(); nm.blur(); } };
+
+      var nt = document.createElement("textarea");
+      nt.className = "noteIn"; nt.value = r.note; nt.rows = 1; nt.maxLength = 400;
+      nt.placeholder = "A bit more about it…"; nt.setAttribute("aria-label","Details");
+      nt.oninput = function(){ grow(nt); };
+      nt.onchange = function(){ save(r.id, {note:nt.value.trim()}); };
+      nt.onblur = function(){ if (S.deferred) setTimeout(render,0); };
+      info.appendChild(nm); info.appendChild(nt);
+
+      var money = document.createElement("label"); money.className = "money";
+      money.appendChild(document.createTextNode("Amount R"));
+      var inp = document.createElement("input");
+      inp.type = "number"; inp.min = "0"; inp.step = "50"; inp.inputMode = "numeric";
+      inp.value = r.amt;
+      inp.onchange = function(){
+        var v = parseFloat(inp.value);
+        if (isFinite(v) && v >= 0) save(r.id, {amt:v}); else inp.value = r.amt;
+      };
+      inp.onblur = function(){ if (S.deferred) setTimeout(render,0); };
+      money.appendChild(inp);
+
+      row.appendChild(b); row.appendChild(info); row.appendChild(money);
+      li.appendChild(row);
+
+      var x = document.createElement("button");
+      x.type = "button"; x.className = "x" + (S.arm === r.id ? " arm" : "");
+      x.textContent = S.arm === r.id ? "remove?" : "✕";
+      x.setAttribute("aria-label", S.arm === r.id ? "Confirm removing this item" : "Remove this item");
+      x.onclick = function(){ if (S.arm === r.id) removeItem(r.id); else { S.arm = r.id; render(); } };
+      li.appendChild(x);
+
+      list.appendChild(li);
+      grow(nt);
+    });
+
+    if (S.focusNew){
+      var fresh = list.lastElementChild;
+      if (fresh){ var f = fresh.querySelector(".nameIn"); if (f) f.focus(); }
+      S.focusNew = null;
+    }
+
+    var msg = "";
+    if (S.err) msg = S.err;
+    else if (S.local) msg = "";
+    else if (!S.loaded) msg = "Loading your list…";
+    else if (S.stale) msg = "Can't reach the saved list just now, so this may be out of date.";
+    $("status").textContent = msg;
+  }
+
+  $("add").onclick = addItem;
+  $("greet").onchange = function(){ saveMeta({greet: $("greet").value.trim()}); };
+  $("greet").onkeydown = function(e){ if (e.key === "Enter"){ e.preventDefault(); $("greet").blur(); } };
+  $("greet").onblur = function(){ if (S.deferred) setTimeout(render,0); };
+  $("note").oninput = function(){ grow($("note")); };
+  $("note").onchange = function(){ saveMeta({note: $("note").value}); };
+  $("note").onblur = function(){ if (S.deferred) setTimeout(render,0); };
+  document.addEventListener("click", function(e){
+    if (S.arm && !(e.target.closest && e.target.closest(".x"))){ S.arm = null; render(); }
+  });
+
+  /* ---- data ---- */
+  function goLocal(){
+    S.local = true; S.loaded = true;
+    try {
+      var raw = JSON.parse(localStorage.getItem("wishlist-local") || "{}");
+      if (raw && typeof raw === "object") S.items = raw;
+    } catch(e){}
+    if (!Object.keys(S.items).length) seed(); else render();
+  }
+
+  if (!window.firebase || !firebaseConfig || firebaseConfig.apiKey === "PASTE_API_KEY"){
+    goLocal();
+  } else {
+    try {
+      firebase.initializeApp(firebaseConfig);
+      S.col = firebase.firestore().collection("lists").doc(LIST_ID).collection("items");
+      render();
+      var timer = setTimeout(function(){ if (!S.loaded){ S.stale = true; render(); } }, 10000);
+      S.col.onSnapshot(function(snap){
+        var next = {};
+        snap.forEach(function(d){ next[d.id] = d.data() || {}; });
+        S.items = next;
+        if (!snap.metadata.fromCache){
+          S.loaded = true; S.stale = false; clearTimeout(timer);
+          if (snap.empty) seed();
+        }
+        render();
+      }, function(){
+        clearTimeout(timer);
+        S.err = "Couldn't reach the saved list. Check the Firebase settings and the database rules.";
+        render();
+      });
+    } catch(e){ goLocal(); }
+  }
+
+  render();
+})();
+</script>
+</body>
+</html>
