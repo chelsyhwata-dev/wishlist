@@ -85,10 +85,22 @@ li.got{border-color:var(--pink);background:var(--card-got)}
 .add:focus-visible{outline:3px solid var(--soft);outline-offset:2px}
 
 .notebox{margin-top:26px;border:2px solid var(--line);border-radius:20px;padding:14px 16px}
-.notebox textarea{width:100%;min-height:62px;background:transparent;border:0;resize:none;overflow:hidden;
-  color:var(--text);font:inherit;padding:0}
+.msgs{display:grid;gap:9px;margin-bottom:12px}
+.msgs:empty{display:none}
+.msg{max-width:86%;padding:10px 14px;border-radius:18px;background:#120810;border:2px solid var(--line);
+  overflow-wrap:anywhere;white-space:pre-wrap}
+.msg.me{margin-left:auto;background:var(--card-got);border-color:var(--pink)}
+.mtime{display:block;font-size:.72rem;color:#8a6377;margin-top:5px}
+.msg.me .mtime{color:var(--soft)}
+.sendrow{display:flex;gap:10px;align-items:flex-end}
+.notebox textarea{flex:1 1 auto;min-width:0;min-height:44px;background:transparent;border:0;resize:none;
+  overflow:hidden;color:var(--text);font:inherit;padding:8px 0}
 .notebox textarea:focus{outline:none}
 .notebox textarea::placeholder{color:#8a6377}
+.sendbtn{appearance:none;flex:none;cursor:pointer;font:inherit;font-weight:700;color:#000;border:0;
+  border-radius:14px;padding:11px 18px;background:var(--pink)}
+.sendbtn:disabled{opacity:.4;cursor:default}
+.sendbtn:focus-visible{outline:3px solid var(--soft);outline-offset:2px}
 .status{color:var(--soft);font-size:.88rem;margin:16px 0 0}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
@@ -109,7 +121,11 @@ li.got{border-color:var(--pink);background:var(--card-got)}
   <button class="add" id="add">+ add something 🌷</button>
 
   <div class="notebox">
-    <textarea id="note" maxlength="600" placeholder="write me something 🌼" aria-label="Note"></textarea>
+    <div class="msgs" id="msgs"></div>
+    <div class="sendrow">
+      <textarea id="note" maxlength="600" rows="1" placeholder="write me something 🌼" aria-label="Message"></textarea>
+      <button class="sendbtn" id="send" disabled>send 💌</button>
+    </div>
   </div>
 
   <p class="status" id="status"></p>
@@ -150,7 +166,16 @@ var LIST_ID = "chelsy-7qm4xk";
     {name:"Holiday money", note:"Outings, trips, shopping and enjoying time away.", amt:4000}
   ];
   var S = { items:{}, col:null, local:false, loaded:false, stale:false,
-            err:"", deferred:false, arm:null, focusNew:null, seeded:false };
+            err:"", deferred:false, arm:null, focusNew:null, seeded:false, pending:{} };
+  var ME = (function(){
+    var v = null;
+    try { v = localStorage.getItem("wishlist-me"); } catch(e){}
+    if (!v){
+      v = "u" + Math.random().toString(36).slice(2,9);
+      try { localStorage.setItem("wishlist-me", v); } catch(e){}
+    }
+    return v;
+  })();
 
   function fmt(n){ return "R" + Math.round(Number(n)||0).toLocaleString("en-US"); }
   var DEFAULT_GREET = "heyyy rickkyy 💗";
@@ -159,6 +184,51 @@ var LIST_ID = "chelsy-7qm4xk";
     S.items._meta = Object.assign({}, meta(), patch);
     stash();
     if (S.col) S.col.doc("_meta").set(patch, {merge:true}).catch(oops);
+  }
+  var MON = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+  function when(ms){
+    var d = new Date(ms), n = new Date();
+    var hhmm = ("0"+d.getHours()).slice(-2) + ":" + ("0"+d.getMinutes()).slice(-2);
+    if (d.toDateString() === n.toDateString()) return hhmm;
+    return d.getDate() + " " + MON[d.getMonth()] + ", " + hhmm;
+  }
+  function drawMsgs(m){
+    var box = $("msgs"); box.textContent = "";
+    var list = Object.keys(S.items).filter(function(k){ return k.indexOf("_m") === 0; })
+      .map(function(k){
+        var it = S.items[k] || {};
+        return { id:k, msg: typeof it.msg === "string" ? it.msg : "",
+                 at: typeof it.at === "number" ? it.at : 0, who: it.who || "" };
+      })
+      .filter(function(x){ return x.msg; })
+      .sort(function(a,b){ return a.at - b.at; });
+    if (typeof m.note === "string" && m.note.trim()){
+      list.unshift({ id:"_old", msg:m.note.trim(), at:0, who:"" });
+    }
+    list.slice(-40).forEach(function(x){
+      var d = document.createElement("div");
+      d.className = "msg" + (x.who && x.who === ME ? " me" : "");
+      d.textContent = x.msg;
+      var t = document.createElement("span"); t.className = "mtime";
+      if (x.who && x.who === ME) t.textContent = S.pending[x.id] ? "sending…" : "sent ✓ " + when(x.at);
+      else if (x.at) t.textContent = when(x.at);
+      if (t.textContent) d.appendChild(t);
+      box.appendChild(d);
+    });
+  }
+  function sendMsg(){
+    var t = $("note").value.trim();
+    if (!t) return;
+    var id = "_m" + Date.now().toString(36) + Math.random().toString(36).slice(2,5);
+    var body = { msg:t, at:Date.now(), who:ME };
+    S.items[id] = body;
+    S.pending[id] = !!S.col;
+    $("note").value = ""; $("send").disabled = true; grow($("note"));
+    render(); stash();
+    if (S.col){
+      S.col.doc(id).set(body).then(function(){ delete S.pending[id]; render(); })
+        .catch(function(){ delete S.pending[id]; oops(); });
+    }
   }
   function rows(){
     return Object.keys(S.items).filter(function(k){ return k.charAt(0) !== "_"; }).map(function(k){
@@ -210,7 +280,8 @@ var LIST_ID = "chelsy-7qm4xk";
 
   function render(){
     var active = document.activeElement;
-    if (active && (active.tagName === "INPUT" || active.tagName === "TEXTAREA")){ S.deferred = true; return; }
+    if (active && active.id !== "note" &&
+        (active.tagName === "INPUT" || active.tagName === "TEXTAREA")){ S.deferred = true; return; }
     S.deferred = false;
 
     var rs = rows(), total = 0, sum = 0;
@@ -221,9 +292,10 @@ var LIST_ID = "chelsy-7qm4xk";
     $("fill").style.width = (total ? sum/total*100 : 0) + "%";
 
     var m = meta();
-    $("greet").value = (typeof m.greet === "string" && m.greet) ? m.greet : DEFAULT_GREET;
-    $("note").value = typeof m.note === "string" ? m.note : "";
-    grow($("note"));
+    if (document.activeElement !== $("greet")){
+      $("greet").value = (typeof m.greet === "string" && m.greet) ? m.greet : DEFAULT_GREET;
+    }
+    drawMsgs(m);
 
     var list = $("list"); list.textContent = "";
     rs.forEach(function(r){
@@ -297,9 +369,9 @@ var LIST_ID = "chelsy-7qm4xk";
   $("greet").onchange = function(){ saveMeta({greet: $("greet").value.trim()}); };
   $("greet").onkeydown = function(e){ if (e.key === "Enter"){ e.preventDefault(); $("greet").blur(); } };
   $("greet").onblur = function(){ if (S.deferred) setTimeout(render,0); };
-  $("note").oninput = function(){ grow($("note")); };
-  $("note").onchange = function(){ saveMeta({note: $("note").value}); };
-  $("note").onblur = function(){ if (S.deferred) setTimeout(render,0); };
+  $("note").oninput = function(){ grow($("note")); $("send").disabled = !$("note").value.trim(); };
+  $("note").onkeydown = function(e){ if (e.key === "Enter" && (e.ctrlKey || e.metaKey)){ e.preventDefault(); sendMsg(); } };
+  $("send").onclick = sendMsg;
   document.addEventListener("click", function(e){
     if (S.arm && !(e.target.closest && e.target.closest(".x"))){ S.arm = null; render(); }
   });
